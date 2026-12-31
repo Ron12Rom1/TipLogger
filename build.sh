@@ -102,6 +102,14 @@ fi
 
 echo "[OK] Website files found."
 
+# -------------------------------------
+# Bundle Capacitor backup plugins
+# -------------------------------------
+
+echo "[INFO] Preparing backup and share plugins..."
+npx esbuild Scripts/capacitor-plugins.js --bundle --format=iife --target=es2020 --outfile=www/capacitor-plugins.js
+
+
 
 # -------------------------------------
 # Java check
@@ -129,8 +137,8 @@ fi
 
 echo "[INFO] Installing Capacitor..."
 
-npm install @capacitor/core@9 @capacitor/android@9 @capacitor/app@9
-npm install -D @capacitor/cli@9 @capacitor/assets
+npm install @capacitor/core@9 @capacitor/android@9 @capacitor/app@9 @capacitor/filesystem@9 @capacitor/share@9
+npm install -D @capacitor/cli@9 @capacitor/assets esbuild
 
 # ask if continue (used if there are critical errors with nude modules)
 # read -rp "Do you want to continue? (Y/n): " choice

@@ -9,15 +9,17 @@ const dateFmt = (s) =>
     year: "numeric",
   });
 const localISO = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
 const fmtHours = (n) => String(Math.round(Number(n || 0) * 100) / 100);
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
     (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[
         c
-      ],
+      ]),
   );
 const plural = (n) => `${n} shift${n === 1 ? "" : "s"}`;
 const dayNames = [
@@ -48,7 +50,11 @@ function generateDemoShifts() {
     notes: rand(1, 5) === 1 ? "Demo shift #" + (i + 1) : "",
   }));
 }
-const seed = generateDemoShifts();
+
+//##########TESTING PUTPUSES ONLY!!!!###########
+//##############################################
+// const seed = generateDemoShifts();
+//##############################################
 let stored = null;
 try {
   stored = JSON.parse(localStorage.getItem("japanikaTips"));
@@ -113,7 +119,9 @@ function render(intro) {
     ),
     mTotal = sum(month);
   countUp($("allTime"), mTotal, intro ? 1500 : 0);
-  $("allTimeSub").textContent = `All time: ${money(sum(shifts))} · ${plural(shifts.length)}`;
+  $("allTimeSub").textContent = `All time: ${money(sum(shifts))} · ${plural(
+    shifts.length,
+  )}`;
   $("avgAll").textContent = money(avg(month));
   $("monthTotal").textContent = money(mTotal);
   $("monthShiftCount").textContent = prev.length
@@ -135,14 +143,26 @@ function render(intro) {
   $("goalBar").style.width = Math.min(100, pct) + "%";
   $("goalRemaining").textContent = money(left) + " to go";
   $("goalPace").textContent = left
-    ? `${money(Math.ceil(left / daysLeft))} a day for ${daysLeft} day${daysLeft === 1 ? "" : "s"}`
+    ? `${money(Math.ceil(left / daysLeft))} a day for ${daysLeft} day${
+        daysLeft === 1 ? "" : "s"
+      }`
     : "Goal reached!";
   $("recentList").innerHTML =
     sorted()
       .slice(0, 4)
       .map(
         (x) =>
-          `<div class="recent-row"><div class="date-chip"><b>${toDate(x.date).getDate()}</b><small>${toDate(x.date).toLocaleDateString("en", { month: "short" })}</small></div><div class="recent-info"><b>${esc(x.type)}</b><small>${dateFmt(x.date)} · ${fmtHours(x.hours)} hours</small></div><b class="recent-amount">${money(x.amount)}</b></div>`,
+          `<div class="recent-row"><div class="date-chip"><b>${toDate(
+            x.date,
+          ).getDate()}</b><small>${toDate(x.date).toLocaleDateString("en", {
+            month: "short",
+          })}</small></div><div class="recent-info"><b>${esc(
+            x.type,
+          )}</b><small>${dateFmt(x.date)} · ${fmtHours(
+            x.hours,
+          )} hours</small></div><b class="recent-amount">${money(
+            x.amount,
+          )}</b></div>`,
       )
       .join("") ||
     '<div class="empty">No shifts yet. Add your first shift.</div>';
@@ -159,7 +179,14 @@ function renderWeekdays() {
   $("weekdayChart").innerHTML = dayNames
     .map(
       (d, i) =>
-        `<div class="weekday-row"><span>${d.slice(0, 3)}</span><div class="weekday-track"><i style="width:${(avg(groups[i]) / max) * 100}%"></i></div><b>${groups[i].length ? money(Math.round(avg(groups[i]))) : "—"}</b></div>`,
+        `<div class="weekday-row"><span>${d.slice(
+          0,
+          3,
+        )}</span><div class="weekday-track"><i style="width:${
+          (avg(groups[i]) / max) * 100
+        }%"></i></div><b>${
+          groups[i].length ? money(Math.round(avg(groups[i]))) : "—"
+        }</b></div>`,
     )
     .join("");
 }
@@ -173,7 +200,10 @@ function renderMonthFilter() {
     months
       .map(
         (m) =>
-          `<option value="${m}">${toDate(m + "-02").toLocaleDateString("en", { month: "long", year: "numeric" })}</option>`,
+          `<option value="${m}">${toDate(m + "-02").toLocaleDateString("en", {
+            month: "long",
+            year: "numeric",
+          })}</option>`,
       )
       .join("");
   $("monthFilter").value = months.includes(old) ? old : "all";
@@ -188,17 +218,42 @@ function renderHistory() {
       .slice(0, shown)
       .map(
         (x) =>
-          `<details class="shift"><summary><div class="date-chip"><b>${toDate(x.date).getDate()}</b><small>${toDate(x.date).toLocaleDateString("en", { month: "short" })}</small></div><div class="recent-info"><b>${esc(x.type)}</b><small>${toDate(x.date).toLocaleDateString("en", { weekday: "long" })} · ${fmtHours(x.hours)} hours</small></div><div class="shift-pay"><b>${money(x.amount)}</b><small>${money(rate([x]))} / hour</small></div></summary><div class="shift-more"><p>${dateFmt(x.date)}${x.notes ? "<br>" + esc(x.notes) : ""}</p><div class="row-actions"><button class="mini-btn" data-edit="${esc(x.id)}">Edit</button><button class="mini-btn delete" data-delete="${esc(x.id)}">Delete</button></div></div></details>`,
+          `<details class="shift"><summary><div class="date-chip"><b>${toDate(
+            x.date,
+          ).getDate()}</b><small>${toDate(x.date).toLocaleDateString("en", {
+            month: "short",
+          })}</small></div><div class="recent-info"><b>${esc(
+            x.type,
+          )}</b><small>${toDate(x.date).toLocaleDateString("en", {
+            weekday: "long",
+          })} · ${fmtHours(
+            x.hours,
+          )} hours</small></div><div class="shift-pay"><b>${money(
+            x.amount,
+          )}</b><small>${money(
+            rate([x]),
+          )} / hour</small></div></summary><div class="shift-more"><p>${dateFmt(
+            x.date,
+          )}${
+            x.notes ? "<br>" + esc(x.notes) : ""
+          }</p><div class="row-actions"><button class="mini-btn" data-edit="${esc(
+            x.id,
+          )}">Edit</button><button class="mini-btn delete" data-delete="${esc(
+            x.id,
+          )}">Delete</button></div></div></details>`,
       )
       .join("") ||
     '<div class="empty">No shifts here yet. Use Add shift to log one.</div>';
   if (list.length > shown)
     $("historyBody").insertAdjacentHTML(
       "beforeend",
-      `<button type="button" class="ghost more" data-more>Show more (${list.length - shown} left)</button>`,
+      `<button type="button" class="ghost more" data-more>Show more (${
+        list.length - shown
+      } left)</button>`,
     );
-  $("historyFoot").textContent =
-    `${plural(list.length)} · ${money(sum(list))} total tips`;
+  $("historyFoot").textContent = `${plural(list.length)} · ${money(
+    sum(list),
+  )} total tips`;
 }
 function renderInsights() {
   const a = shifts.map((x) => Number(x.amount)).sort((x, y) => x - y),
@@ -229,12 +284,18 @@ function renderInsights() {
     .map(([name, lo, hi]) => {
       const c = shifts.filter((x) => x.amount >= lo && x.amount < hi).length,
         p = n ? (c / n) * 100 : 0;
-      return `<div class="bar-item"><span>${name}</span><div class="weekday-track"><i style="width:${p}%"></i></div><b>${c} · ${Math.round(p)}%</b></div>`;
+      return `<div class="bar-item"><span>${name}</span><div class="weekday-track"><i style="width:${p}%"></i></div><b>${c} · ${Math.round(
+        p,
+      )}%</b></div>`;
     })
     .join("");
   const isWeekend = (x) => toDate(x.date).getDay() >= 5,
     line = (label, g) =>
-      `<div class="weekend-line"><span>${label}<small>${plural(g.length)}, ${money(sum(g))} total</small></span><b>${money(avg(g))} avg<small>${money(rate(g))} / hour</small></b></div>`;
+      `<div class="weekend-line"><span>${label}<small>${plural(
+        g.length,
+      )}, ${money(sum(g))} total</small></span><b>${money(
+        avg(g),
+      )} avg<small>${money(rate(g))} / hour</small></b></div>`;
   $("weekendStats").innerHTML =
     line("Weekend (Fri–Sat)", shifts.filter(isWeekend)) +
     line(
@@ -246,7 +307,9 @@ function renderInsights() {
       .slice(0, 5)
       .map(
         (x, i) =>
-          `<div class="top-line"><span>${dateFmt(x.date)} · ${esc(x.type)}</span><b>${money(x.amount)}</b></div>`,
+          `<div class="top-line"><span>${dateFmt(x.date)} · ${esc(
+            x.type,
+          )}</span><b>${money(x.amount)}</b></div>`,
       )
       .join("") || '<div class="empty">No data yet.</div>';
 }
@@ -314,14 +377,18 @@ function applyLook() {
     black && theme === "dark"
       ? "#000000"
       : theme === "dark"
-        ? `rgb(${palettes[color][0]})`
-        : "#ebe9cf";
+      ? `rgb(${palettes[color][0]})`
+      : "#ebe9cf";
   $("blackToggle").checked = black;
   $("themeSelect").value = mode;
   $("swatches").innerHTML = Object.entries(palettes)
     .map(
       ([n, p]) =>
-        `<button type="button" class="swatch" data-color="${n}" aria-pressed="${n === color}"><i style="background:linear-gradient(135deg,rgb(${p[1]}) 50%,rgb(${p[2]}) 50%)"></i>${n}</button>`,
+        `<button type="button" class="swatch" data-color="${n}" aria-pressed="${
+          n === color
+        }"><i style="background:linear-gradient(135deg,rgb(${p[1]}) 50%,rgb(${
+          p[2]
+        }) 50%)"></i>${n}</button>`,
     )
     .join("");
   localStorage.setItem("japanikaThemeV2", mode);
@@ -485,7 +552,8 @@ const hide = () =>
 document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = hide));
 const HEADER = "JTIPS1\n";
 const backup = () =>
-  HEADER + JSON.stringify({
+  HEADER +
+  JSON.stringify({
     app: "japanika",
     goal,
     shifts,
@@ -536,7 +604,11 @@ async function doCopy() {
 }
 function doRestore() {
   try {
-    const d = JSON.parse($("backupText").value.trim().replace(/^JTIPS1\s*/, ""));
+    const d = JSON.parse(
+      $("backupText")
+        .value.trim()
+        .replace(/^JTIPS1\s*/, ""),
+    );
     const ok =
       d.app === "japanika" &&
       d.goal > 0 &&
@@ -567,17 +639,52 @@ function doRestore() {
 $("exportBtn").onclick = () => openBackup(false);
 $("importBtn").onclick = () => openBackup(true);
 $("backupFile").onchange = async (e) => {
-  if (e.target.files[0]) $("backupText").value = await e.target.files[0].text();
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    // File.text() is supported by modern browsers; FileReader is a fallback
+    // for Android WebViews and document providers that expose older File APIs.
+    const contents =
+      typeof file.text === "function"
+        ? await file.text()
+        : await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () =>
+              reject(reader.error || new Error("File read failed"));
+            reader.readAsText(file);
+          });
+    $("backupText").value = contents;
+    showToast("Backup file loaded. Tap Restore to continue.");
+  } catch (err) {
+    console.error("Could not read backup file:", err);
+    showToast("Could not read that backup file");
+  }
 };
 const fileName = () =>
-  `tips-${localISO()}-${new Date().toTimeString().slice(0, 8).replace(/:/g, "")}.jtips`;
+  `tips-${localISO()}-${new Date()
+    .toTimeString()
+    .slice(0, 8)
+    .replace(/:/g, "")}.jtips`;
 async function saveFile(share) {
-  const name = fileName(),
-    cap = window.Capacitor;
-  if (cap?.isNativePlatform()) {
-    const { Filesystem, Share } = cap.Plugins;
-    if (!Filesystem || !Share) return showToast("Rebuild the app to enable saving");
+  const name = fileName();
+  const cap = window.Capacitor;
+
+  if (cap?.isNativePlatform?.()) {
     try {
+      // These plugin objects are bundled from the installed npm packages
+      // by build-android.sh and exposed before this file loads.
+      const plugins = window.JapanikaCapacitorPlugins;
+      const Filesystem = plugins?.Filesystem;
+      const Share = plugins?.Share;
+
+      if (!Filesystem) {
+        throw new Error("Filesystem plugin was not loaded. Rebuild the APK.");
+      }
+      if (share && !Share) {
+        throw new Error("Share plugin was not loaded. Rebuild the APK.");
+      }
+
       const { uri } = await Filesystem.writeFile({
         path: share ? name : "TipBackups/" + name,
         data: backup(),
@@ -585,31 +692,62 @@ async function saveFile(share) {
         encoding: "utf8",
         recursive: true,
       });
-      if (share) await Share.share({ title: name, files: [uri] });
-      else showToast("Saved in Documents/TipBackups");
-    } catch (e) {
-      if (!/cancel/i.test(e.message)) showToast("Could not save the file");
+
+      if (share) {
+        await Share.share({
+          title: name,
+          files: [uri],
+          dialogTitle: "Share backup",
+        });
+      } else {
+        showToast("Backup saved in Documents/TipBackups");
+      }
+    } catch (err) {
+      console.error("Backup export failed:", err);
+      const message = String(err?.message || err || "");
+      if (!/cancel/i.test(message)) {
+        const action = share
+          ? "Could not share backup"
+          : "Could not save backup";
+        showToast(`${action}: ${message || "unknown error"}`);
+      }
     }
     return;
   }
-  const file = new File([backup()], name, { type: "application/octet-stream" });
-  if (share) {
-    if (navigator.canShare?.({ files: [file] }))
-      navigator.share({ files: [file] }).catch(() => {});
-    else showToast("Sharing is not available here");
-    return;
+
+  try {
+    const file = new File([backup()], name, {
+      type: "application/octet-stream",
+    });
+    if (share) {
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], title: name });
+      } else {
+        showToast("Sharing is not available in this browser");
+      }
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Backup download started");
+  } catch (err) {
+    console.error("Backup download failed:", err);
+    showToast("Could not download backup");
   }
-  const l = document.createElement("a");
-  l.href = URL.createObjectURL(file);
-  l.download = name;
-  l.click();
-  setTimeout(() => URL.revokeObjectURL(l.href), 1000);
 }
 $("downloadBtn").onclick = () => saveFile(false);
 $("shareBtn").onclick = () => saveFile(true);
 $("wipeBtn").onclick = () => {
-  $("wipeInfo").textContent =
-    `This erases ${plural(shifts.length)} with their notes, your monthly goal and all settings from this device.`;
+  $("wipeInfo").textContent = `This erases ${plural(
+    shifts.length,
+  )} with their notes, your monthly goal and all settings from this device.`;
   $("wipe1").hidden = false;
   $("wipe2").hidden = true;
   $("wipeInput").value = "";

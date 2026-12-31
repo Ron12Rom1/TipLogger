@@ -7,7 +7,7 @@
 APP_NAME="Japanika Tis Logger"
 APP_ID="com.RonsApp.JapanikaTipLogger"
 
-APP_VERSION="1.4.5"
+APP_VERSION="1.4.7"
 APP_VERSION_CODE=2
 
 # Use forward slashes so this works in Git Bash, macOS and Linux.
