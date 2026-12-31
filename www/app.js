@@ -30,31 +30,7 @@ const dayNames = [
   "Thursday",
   "Friday",
   "Saturday",
-];
-// FOR TESTING ONLY: swap this back to real data before release
-function generateDemoShifts() {
-  const types = ["Morning", "Early Evening", "Late Evening"];
-  let random = 12345;
-  const rand = (min, max) => {
-    random = (random * 16807) % 2147483647;
-    return min + (random % (max - min + 1));
-  };
-  const start = Date.UTC(2023, 0, 1),
-    days = (Date.UTC(2026, 11, 31) - start) / 86400000;
-  return Array.from({ length: 1500 }, (_, i) => ({
-    id: "demo-" + i,
-    date: new Date(start + rand(0, days) * 86400000).toISOString().slice(0, 10),
-    amount: rand(20, 700),
-    type: types[rand(0, 2)],
-    hours: rand(2, 9),
-    notes: rand(1, 5) === 1 ? "Demo shift #" + (i + 1) : "",
-  }));
-}
-
-//##########TESTING PUTPUSES ONLY!!!!###########
-//##############################################
-// const seed = generateDemoShifts();
-//##############################################
+];const seed = [];
 let stored = null;
 try {
   stored = JSON.parse(localStorage.getItem("japanikaTips"));
@@ -69,10 +45,12 @@ let shifts = Array.isArray(stored) ? stored : seed,
   toastTimer,
   armed;
 
-const renameLunch = () =>
+const renameLunch = () => {
+  if (getTypes().includes("Lunch")) return;
   shifts.forEach((x) => {
     if (x.type === "Lunch") x.type = "Morning";
   });
+};
 renameLunch();
 const sum = (a) => a.reduce((s, x) => s + Number(x.amount), 0);
 const hoursOf = (a) => a.reduce((s, x) => s + Number(x.hours), 0);
@@ -328,7 +306,7 @@ function openModal(x) {
       o.dataset.old = 1;
       type.add(o);
       type.value = x.type;
-    } else type.value = "Early Evening";
+    } else type.value = getTypes()[0];
   }
   $("hoursInput").value = x?.hours ?? "";
   $("notesInput").value = x?.notes || "";
@@ -494,6 +472,7 @@ $("todayLabel").textContent = new Date().toLocaleDateString("en", {
   month: "long",
   year: "numeric",
 });
+const splashCopy = $("splash").cloneNode(true);
 const splashOn = read("japanikaSplash", "1") === "1";
 if (!splashOn) $("splash").remove();
 else setTimeout(() => $("splash")?.remove(), 2100);
@@ -501,8 +480,9 @@ else setTimeout(() => $("splash")?.remove(), 2100);
 // Settings
 $("defaultType").innerHTML = $("typeInput").innerHTML;
 function syncPrefs() {
+  fillTypes();
   $("defaultType").value = read("japanikaType", "Early Evening");
-  if (!$("defaultType").value) $("defaultType").value = "Early Evening";
+  if (!$("defaultType").value) $("defaultType").value = getTypes()[0];
   $("splashToggle").checked = read("japanikaSplash", "1") === "1";
   $("calmToggle").checked = !!read("japanikaCalm", "");
   document.documentElement.toggleAttribute(
@@ -519,7 +499,7 @@ $("calmToggle").onchange = (e) => {
   syncPrefs();
 };
 function resetSettings() {
-  ["japanikaType", "japanikaSplash", "japanikaCalm"].forEach((k) =>
+  ["japanikaType", "japanikaTypes", "japanikaSplash", "japanikaCalm"].forEach((k) =>
     localStorage.removeItem(k),
   );
   mode = "dark";
@@ -562,6 +542,7 @@ const backup = () =>
       black,
       color,
       type: read("japanikaType", "Early Evening"),
+      types: getTypes(),
       splash: read("japanikaSplash", "1") === "1",
       calm: !!read("japanikaCalm", ""),
     },
@@ -571,7 +552,8 @@ function restoreSettings(s) {
   if (["system", "light", "dark"].includes(s.mode)) mode = s.mode;
   black = !!s.black;
   if (Object.hasOwn(palettes, s.color)) color = s.color;
-  if (["Morning", "Early Evening", "Late Evening"].includes(s.type))
+  if (validTypes(s.types)) localStorage.setItem("japanikaTypes", JSON.stringify(s.types));
+  if (getTypes().includes(s.type))
     localStorage.setItem("japanikaType", s.type);
   localStorage.setItem("japanikaSplash", s.splash === false ? "0" : "1");
   localStorage.setItem("japanikaCalm", s.calm ? "1" : "");
@@ -776,3 +758,122 @@ $("wipeGo").onclick = () => {
 };
 syncPrefs();
 render(splashOn);
+
+/* ---------- Custom shift types ---------- */
+function validTypes(t) {
+  return Array.isArray(t) && t.length > 0 && t.length <= 8 && t.every((n) => typeof n === "string" && n.trim() && n.length <= 24) && new Set(t.map((n) => n.toLowerCase())).size === t.length;
+}
+function getTypes() {
+  try {
+    const t = JSON.parse(localStorage.getItem("japanikaTypes"));
+    if (validTypes(t)) return t;
+  } catch (e) {}
+  return ["Morning", "Early Evening", "Late Evening"];
+}
+function fillTypes() {
+  const types = getTypes();
+  for (const id of ["typeInput", "defaultType"]) $(id).replaceChildren(...types.map((n) => new Option(n)));
+  $("typeList").innerHTML = types
+    .map((n, i) => `<div class="type-row"><input value="${esc(n)}" maxlength="24" data-rename="${i}" aria-label="Shift type name"><button type="button" class="mini-btn" data-remove="${i}" aria-label="Remove ${esc(n)}"${types.length === 1 ? " disabled" : ""}>×</button></div>`)
+    .join("");
+}
+function setTypes(t) {
+  if (!validTypes(t)) {
+    showToast("Use up to 8 different, non-empty names");
+    fillTypes();
+    return false;
+  }
+  localStorage.setItem("japanikaTypes", JSON.stringify(t));
+  syncPrefs();
+  return true;
+}
+$("typeList").onchange = (e) => {
+  const i = e.target.dataset.rename;
+  if (i === undefined) return;
+  const types = getTypes(), old = types[i], name = e.target.value.trim(), wasDefault = read("japanikaType", "") === old;
+  types[i] = name;
+  if (!setTypes(types)) return;
+  if (wasDefault) localStorage.setItem("japanikaType", name);
+  shifts.forEach((x) => { if (x.type === old) x.type = name; });
+  save();
+  syncPrefs();
+  render();
+  showToast("Shift type renamed");
+};
+$("typeList").onclick = (e) => {
+  const b = e.target.closest("[data-remove]");
+  if (b) setTypes(getTypes().filter((n, i) => i !== Number(b.dataset.remove)));
+};
+$("addType").onclick = () => {
+  const name = $("newType").value.trim();
+  if (name && setTypes([...getTypes(), name])) $("newType").value = "";
+};
+
+/* ---------- Developer options (a hidden menu, not real security) ---------- */
+function syncDev() {
+  const on = read("japanikaDev", "") === "1";
+  $("devSection").hidden = !on;
+  $("devLogin").hidden = on;
+  if (on) $("devInfo").textContent = diagnostics();
+}
+function diagnostics() {
+  const demo = shifts.filter((x) => String(x.id).startsWith("demo-")).length;
+  const size = Object.keys(localStorage).filter((k) => k.startsWith("japanika")).reduce((n, k) => n + new Blob([localStorage.getItem(k)]).size, 0);
+  return [
+    `Version: ${$("appVersion").textContent}`,
+    `Platform: ${window.Capacitor?.isNativePlatform?.() ? "Android app" : "Browser"}`,
+    `File plugins: ${window.JapanikaCapacitorPlugins ? "loaded" : "not loaded"}`,
+    `Shifts: ${shifts.length} (${demo} demo)`,
+    `Storage used: ${(size / 1024).toFixed(1)} KB`,
+    `Screen: ${innerWidth} × ${innerHeight} @ ${devicePixelRatio}`,
+  ].join("\n");
+}
+$("devUnlock").onclick = () => {
+  if ($("devPass").value !== "5113") return showToast("Wrong password");
+  $("devPass").value = "";
+  localStorage.setItem("japanikaDev", "1");
+  syncDev();
+  showToast("Developer options unlocked");
+};
+$("devLock").onclick = () => {
+  localStorage.removeItem("japanikaDev");
+  syncDev();
+};
+$("demoAdd").onclick = () => {
+  const count = Math.min(2000, Math.max(1, Math.floor(Number($("demoCount").value)) || 100));
+  const types = getTypes(), rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1)), stamp = Date.now();
+  const demo = Array.from({ length: count }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - rand(0, 730));
+    return { id: `demo-${stamp}-${i}`, date: localISO(d), amount: rand(20, 700), type: types[rand(0, types.length - 1)], hours: rand(2, 9), notes: "Demo" };
+  });
+  shifts = [...shifts, ...demo];
+  save();
+  render();
+  syncDev();
+  showToast(`Added ${count} demo shifts`);
+};
+$("demoRemove").onclick = () => {
+  const before = shifts.length;
+  shifts = shifts.filter((x) => !String(x.id).startsWith("demo-"));
+  save();
+  render();
+  syncDev();
+  showToast(`Removed ${before - shifts.length} demo shifts`);
+};
+$("devSplash").onclick = () => {
+  const s = splashCopy.cloneNode(true);
+  document.body.append(s);
+  setTimeout(() => s.remove(), 2100);
+};
+$("devCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(diagnostics());
+    showToast("Diagnostics copied");
+  } catch (e) {
+    showToast("Could not copy");
+  }
+};
+$("settingsBtn").addEventListener("click", syncDev);
+$("wipeGo").addEventListener("click", syncDev);
+syncDev();
