@@ -13,6 +13,19 @@ Japanika Tip Tracker helps you record the tips you earn after each shift and und
 
 ---
 
+## Quick navigation
+
+- [Download and install](#download-and-install)
+- [Getting started](#getting-started)
+- [App sections](#app-sections)
+- [Settings and appearance](#settings-and-appearance)
+- [Backing up and restoring your data](#backing-up-and-restoring-your-data)
+- [Privacy and data storage](#privacy-and-data-storage)
+- [Frequently asked questions](#frequently-asked-questions)
+- [Help and feedback](#help-and-feedback)
+
+---
+
 ## Download and install
 
 There are two ways to use Japanika Tip Tracker.
