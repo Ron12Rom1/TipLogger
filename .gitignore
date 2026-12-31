@@ -6,3 +6,4 @@ build_2.sh
 capacitor.config.json
 package-lock.json
 
+*.apk
