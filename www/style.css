@@ -103,3 +103,8 @@ body::before{content:"";position:fixed;z-index:10;inset:0 0 auto;height:env(safe
 .more{display:block;width:100%;margin-top:4px}
 #allTimeSub{font-size:15px}
 .types{padding-block:12px!important}.type-row{display:flex;gap:8px;margin:10px 0}.type-row input{flex:1;font-size:16px}#demoCount{width:90px}#devInfo{white-space:pre-wrap;font-size:12px;color:var(--muted)}
+.clock{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.clock.on{border:2px solid var(--gold)}.clock b{display:block;font:800 30px Manrope,sans-serif;font-variant-numeric:tabular-nums}.clock small{color:var(--muted)}.clock .primary{font-size:16px;padding:14px 18px}
+.period{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.money{margin-top:10px}#calc{margin:14px 0 0;font-weight:700}
+.month summary{display:flex;justify-content:space-between;padding:12px 0 6px;cursor:pointer;font-size:15px}.month p{color:var(--muted);line-height:1.6}.split{display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--track)}.split i:first-child{background:var(--gold)}.split i:last-child{background:var(--cream)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:12px;padding:4px;margin-bottom:14px}.seg button{border:0;background:none;border-radius:9px;padding:10px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);font-weight:700}
+.wide{display:block;width:100%;margin:10px 0}.goal-panel .goal-edit{margin-top:12px}.recent-amount{text-align:right}.recent-amount small,.shift-pay small{display:block;font:400 11px 'DM Sans',sans-serif;color:var(--muted)}.shift-pay{white-space:normal}

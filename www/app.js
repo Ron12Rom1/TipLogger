@@ -12,7 +12,7 @@ const localISO = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
   ).padStart(2, "0")}`;
-const fmtHours = (n) => String(Math.round(Number(n || 0) * 100) / 100);
+const fmtHours = (n) => String(Math.round(Number(n || 0) * 10) / 10);
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -535,6 +535,8 @@ const backup = () =>
   HEADER +
   JSON.stringify({
     app: "japanika",
+    rates: getRates(),
+    active: getActive(),
     goal,
     shifts,
     settings: {
@@ -609,6 +611,7 @@ function doRestore() {
     shifts = d.shifts;
     renameLunch();
     goal = Number(d.goal);
+    restoreWork(d);
     save();
     restoreSettings(d.settings);
     render();
@@ -845,7 +848,7 @@ $("demoAdd").onclick = () => {
   const demo = Array.from({ length: count }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - rand(0, 730));
-    return { id: `demo-${stamp}-${i}`, date: localISO(d), amount: rand(20, 700), type: types[rand(0, types.length - 1)], hours: rand(2, 9), notes: "Demo" };
+    return { id: `demo-${stamp}-${i}`, date: localISO(d), amount: rand(20, 700), type: types[rand(0, types.length - 1)], hours: rand(2, 9), notes: "Demo", rate: 35 + rand(0, 3) * 5 };
   });
   shifts = [...shifts, ...demo];
   save();
