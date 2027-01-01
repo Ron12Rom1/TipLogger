@@ -30,7 +30,8 @@ const dayNames = [
   "Thursday",
   "Friday",
   "Saturday",
-];const seed = [];
+];
+const seed = [];
 let stored = null;
 try {
   stored = JSON.parse(localStorage.getItem("japanikaTips"));
@@ -499,8 +500,8 @@ $("calmToggle").onchange = (e) => {
   syncPrefs();
 };
 function resetSettings() {
-  ["japanikaType", "japanikaTypes", "japanikaSplash", "japanikaCalm"].forEach((k) =>
-    localStorage.removeItem(k),
+  ["japanikaType", "japanikaTypes", "japanikaSplash", "japanikaCalm"].forEach(
+    (k) => localStorage.removeItem(k),
   );
   mode = "dark";
   black = false;
@@ -552,9 +553,9 @@ function restoreSettings(s) {
   if (["system", "light", "dark"].includes(s.mode)) mode = s.mode;
   black = !!s.black;
   if (Object.hasOwn(palettes, s.color)) color = s.color;
-  if (validTypes(s.types)) localStorage.setItem("japanikaTypes", JSON.stringify(s.types));
-  if (getTypes().includes(s.type))
-    localStorage.setItem("japanikaType", s.type);
+  if (validTypes(s.types))
+    localStorage.setItem("japanikaTypes", JSON.stringify(s.types));
+  if (getTypes().includes(s.type)) localStorage.setItem("japanikaType", s.type);
   localStorage.setItem("japanikaSplash", s.splash === false ? "0" : "1");
   localStorage.setItem("japanikaCalm", s.calm ? "1" : "");
   applyLook();
@@ -761,7 +762,13 @@ render(splashOn);
 
 /* ---------- Custom shift types ---------- */
 function validTypes(t) {
-  return Array.isArray(t) && t.length > 0 && t.length <= 8 && t.every((n) => typeof n === "string" && n.trim() && n.length <= 24) && new Set(t.map((n) => n.toLowerCase())).size === t.length;
+  return (
+    Array.isArray(t) &&
+    t.length > 0 &&
+    t.length <= 8 &&
+    t.every((n) => typeof n === "string" && n.trim() && n.length <= 24) &&
+    new Set(t.map((n) => n.toLowerCase())).size === t.length
+  );
 }
 function getTypes() {
   try {
@@ -772,9 +779,17 @@ function getTypes() {
 }
 function fillTypes() {
   const types = getTypes();
-  for (const id of ["typeInput", "defaultType"]) $(id).replaceChildren(...types.map((n) => new Option(n)));
+  for (const id of ["typeInput", "defaultType"])
+    $(id).replaceChildren(...types.map((n) => new Option(n)));
   $("typeList").innerHTML = types
-    .map((n, i) => `<div class="type-row"><input value="${esc(n)}" maxlength="24" data-rename="${i}" aria-label="Shift type name"><button type="button" class="mini-btn" data-remove="${i}" aria-label="Remove ${esc(n)}"${types.length === 1 ? " disabled" : ""}>×</button></div>`)
+    .map(
+      (n, i) =>
+        `<div class="type-row"><input value="${esc(
+          n,
+        )}" maxlength="24" data-rename="${i}" aria-label="Shift type name"><button type="button" class="mini-btn" data-remove="${i}" aria-label="Remove ${esc(
+          n,
+        )}"${types.length === 1 ? " disabled" : ""}>×</button></div>`,
+    )
     .join("");
 }
 function setTypes(t) {
@@ -790,11 +805,16 @@ function setTypes(t) {
 $("typeList").onchange = (e) => {
   const i = e.target.dataset.rename;
   if (i === undefined) return;
-  const types = getTypes(), old = types[i], name = e.target.value.trim(), wasDefault = read("japanikaType", "") === old;
+  const types = getTypes(),
+    old = types[i],
+    name = e.target.value.trim(),
+    wasDefault = read("japanikaType", "") === old;
   types[i] = name;
   if (!setTypes(types)) return;
   if (wasDefault) localStorage.setItem("japanikaType", name);
-  shifts.forEach((x) => { if (x.type === old) x.type = name; });
+  shifts.forEach((x) => {
+    if (x.type === old) x.type = name;
+  });
   save();
   syncPrefs();
   render();
@@ -818,11 +838,17 @@ function syncDev() {
 }
 function diagnostics() {
   const demo = shifts.filter((x) => String(x.id).startsWith("demo-")).length;
-  const size = Object.keys(localStorage).filter((k) => k.startsWith("japanika")).reduce((n, k) => n + new Blob([localStorage.getItem(k)]).size, 0);
+  const size = Object.keys(localStorage)
+    .filter((k) => k.startsWith("japanika"))
+    .reduce((n, k) => n + new Blob([localStorage.getItem(k)]).size, 0);
   return [
     `Version: ${$("appVersion").textContent}`,
-    `Platform: ${window.Capacitor?.isNativePlatform?.() ? "Android app" : "Browser"}`,
-    `File plugins: ${window.JapanikaCapacitorPlugins ? "loaded" : "not loaded"}`,
+    `Platform: ${
+      window.Capacitor?.isNativePlatform?.() ? "Android app" : "Browser"
+    }`,
+    `File plugins: ${
+      window.JapanikaCapacitorPlugins ? "loaded" : "not loaded"
+    }`,
     `Shifts: ${shifts.length} (${demo} demo)`,
     `Storage used: ${(size / 1024).toFixed(1)} KB`,
     `Screen: ${innerWidth} × ${innerHeight} @ ${devicePixelRatio}`,
@@ -840,12 +866,24 @@ $("devLock").onclick = () => {
   syncDev();
 };
 $("demoAdd").onclick = () => {
-  const count = Math.min(2000, Math.max(1, Math.floor(Number($("demoCount").value)) || 100));
-  const types = getTypes(), rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1)), stamp = Date.now();
+  const count = Math.min(
+    2000,
+    Math.max(1, Math.floor(Number($("demoCount").value)) || 100),
+  );
+  const types = getTypes(),
+    rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1)),
+    stamp = Date.now();
   const demo = Array.from({ length: count }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - rand(0, 730));
-    return { id: `demo-${stamp}-${i}`, date: localISO(d), amount: rand(20, 700), type: types[rand(0, types.length - 1)], hours: rand(2, 9), notes: "Demo" };
+    return {
+      id: `demo-${stamp}-${i}`,
+      date: localISO(d),
+      amount: rand(20, 700),
+      type: types[rand(0, types.length - 1)],
+      hours: rand(2, 9),
+      notes: "Demo",
+    };
   });
   shifts = [...shifts, ...demo];
   save();
