@@ -103,3 +103,7 @@ body::before{content:"";position:fixed;z-index:10;inset:0 0 auto;height:env(safe
 .more{display:block;width:100%;margin-top:4px}
 #allTimeSub{font-size:15px}
 .types{padding-block:12px!important}.type-row{display:flex;gap:8px;margin:10px 0}.type-row input{flex:1;font-size:16px}#demoCount{width:90px}#devInfo{white-space:pre-wrap;font-size:12px;color:var(--muted)}
+/* splash fades from black into the selected theme */
+#splash{background:var(--bg);color:var(--ink);animation:fromBlack 1s ease-out backwards,bye .45s 1.6s forwards}
+@keyframes fromBlack{from{background:#000;color:#d2cf9a}}
+:root[data-theme=light] .coin{fill:var(--moss)}:root[data-theme=light] #splash text{fill:var(--cream)}

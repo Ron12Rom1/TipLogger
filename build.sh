@@ -192,6 +192,11 @@ fi
 echo "[INFO] Syncing Android project..."
 npx cap sync android
 
+# Remove icon from android forced splash screen
+echo "Removing app icon from Android's forced splash screen..."
+sed -i 's|<item name="android:background">@drawable/splash</item>|<item name="windowSplashScreenBackground">#000000</item><item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item><item name="android:windowBackground">@android:color/black</item>|' android/app/src/main/res/values/styles.xml
+grep -q windowSplashScreenBackground android/app/src/main/res/values/styles.xml || echo "[WARNING] Splash style was not changed."
+echo "[OK]"
 # -------------------------------------
 # Build
 # -------------------------------------
